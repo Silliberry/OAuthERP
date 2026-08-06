@@ -1,3 +1,6 @@
+/build
+/oear
+
 # PASOE instance content - created fresh by pasman, never committed
 main/instance/*
 !main/instance/.gitkeep

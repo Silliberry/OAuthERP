@@ -1,4 +1,3 @@
-This XML file does not appear to have any style information associated with it. The document tree is shown below.
 <project name="OpenEdge Application Archive (OEAR) Example" default="build" basedir=".">
     <!-- name for project, when it proant then default it will run "build", basedir will be here like current -->
 
