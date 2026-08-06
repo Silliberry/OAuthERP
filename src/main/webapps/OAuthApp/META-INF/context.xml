@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  - Application context for OAuthApp
+  -->
+<Context>
+  <Environment
+    name="logback/context-name"
+    type="java.lang.String"
+    value="OAuthApp"
+    override="false" />
+</Context>

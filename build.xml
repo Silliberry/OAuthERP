@@ -1,0 +1,151 @@
+This XML file does not appear to have any style information associated with it. The document tree is shown below.
+<project name="OpenEdge Application Archive (OEAR) Example" default="build" basedir=".">
+    <!-- name for project, when it proant then default it will run "build", basedir will be here like current -->
+
+    <description>
+        <!-- This will be the description of the project or what this build do -->
+        Generates an OpenEdge Archive file that can be deployed to a PASOE Server
+    </description>
+
+    <!-- Set environment variables required for the ANT script -->
+    <property environment="env" /> <!-- environment is the function will take the all sys var in "env", it could be any name -->
+    <fail unless="env.DLC" message="You should install OpenEdge to run this script"/> <!-- it will fail if DLC dir not available, message to print message on screen -->
+
+    <property name="openedge" value="src/main/openedge" /> <!-- Here it will create openedge as alias for dir in value tag -->
+    <property name="bin" value="src/main/bin" />
+    <property name="tlr" value="src/main/tlr" />
+    <property name="conf" value="src/main/conf" />
+    <property name="rcode" value="build/rcode" />
+    <property name="instance" value="src/main/instance" />
+    <property name="instanceName" value="OAuthERP" /> <!-- name of the build-time PASOE instance created via pasman create -->
+    <property name="dbdir" value="build/db" />
+    <property name="webapps" value="build/webapps" />
+    <property name="theAppName" value="OAuthApp" />
+    <property name="theAppVersion" value="1.0.0" />
+    <property name="classifier" value="ALPHA" />
+
+    <!-- Get the oeant version -->
+    <first id="oe_version"> <!-- It creates an Ant resource collection reference with the ID oe_version. -->
+        <fileset dir="${env.DLC}/java/oe" includes="**/oeant-*.jar" /> <!-- it will take first file with matching name -->
+    </first>
+    <property name="oeversion" value="${toString:oe_version}" /> <!-- It will convert oe_version in string -->
+
+    <!-- Load PCT tasks from DLC/pct /* some task are not known for the ANT so we can make them like below */ -->
+    <taskdef resource="PCT.properties" classpath="${env.DLC}/pct/PCT.jar" loaderRef="pct" /> <!-- Loads new actions/tasks, it will load from PCT.properties -->
+    <typedef resource="types.properties" classpath="${env.DLC}/pct/PCT.jar" loaderRef="pct" /> <!-- Here in classpath we have the file. -->
+    <record name="build.log" loglevel="verbose" append="false"/> <!-- Create a log file with build.log and loglevel and if already available file then it will append if TRUE -->
+
+    <target name="build" depends="clean,packageApp"> <!-- Build is like a function when proant run it will run build but before that it will run clean and packageApp -->
+    </target>
+
+    <target name="clean"> <!-- It will run the clean -->
+        <delete quiet="true"> <!-- It will delete if already build is there -->
+            <fileset dir="build" />
+        </delete>
+    </target>
+
+    <!-- The class com.progress.oeant.ABLApp is part of the Progress OpenEdge Ant tasks JAR file.
+         This task is used to generate OpenEdge Application Archives (.oear) for deployment to PAS for OpenEdge.
+         Automates creation of .oear files (a specialized ZIP) containing:
+            ABL application resources (tlr, conf, openedge directories)
+            Web application archives (webapps)
+            Optional instance-level resources (bin, instance)
+            A MANIFEST.MF with ABL application metadata (name, version, ...)
+    -->
+    <target name="packageApp" depends="compile, buildwebapps">
+        <taskdef name="ABLApp" classname="com.progress.oeant.ABLApp" classpath="${oeversion}"/>
+
+        <!-- FIX: without this, the build-time instance's work/ folder stays empty,
+             the OEAR ships with no real database in it, and the deployed agent
+             fails with "Could not connect to server for database sports2000 (1432)".
+             This copies the freshly-created sports2000 database (from createdb)
+             into the build-time instance's work/ folder BEFORE it gets packaged. -->
+	     
+        <copy todir="${instance}/${instanceName}/work" overwrite="true">
+            <fileset dir="${dbdir}" includes="sports2000.*" />
+        </copy>
+
+        <!-- It is packaging an .oear by collecting content from the directories you pass into the nested elements of ABLApp.
+             The key point is that ABLApp builds an OpenEdge Application Archive whose filename is constructed from destDir,
+             archiveBaseName, archiveVersion, and archiveClassifier, while basedir must still be set even when you use
+             nested filesets like <tlr>, <conf>, and <openedge>.
+             What your code produces = This target creates an OEAR archive in build/oear, with a name like:
+                 ${theAppName}-${theAppVersion}-ALPHA.oear -->
+
+        <!-- The .oear file (OpenEdge Application Archive) is the standard deployment unit for ABL applications on
+             PAS for OpenEdge (PASOE). Its purpose is to package your entire application - r-code, TLR customization,
+             webapps, configuration, and optional instance resources - as a single zip-based archive that can be
+             imported, deployed, and managed on a PASOE instance in a single operation. -->
+
+        <ABLApp description="Sample creation of an ABLApp"
+            appName="${theAppName}"
+            archiveBaseName="${theAppName}"
+            archiveVersion="${theAppVersion}"
+            archiveClassifier="ALPHA"
+            basedir="src/main/OAuthApp"
+            destdir="build/oear">
+
+            <bin dir="${bin}" />
+            <tlr dir="${tlr}" />
+            <conf dir="${conf}" />
+            <openedge dir="${rcode}" includes="**/*.r,*.gen,*.map" />
+            <webapps dir="${webapps}" />
+            <instance dir="${instance}" />
+
+        </ABLApp>
+
+    </target>
+
+    <!-- This target is doing three distinct jobs:
+        Prepare the compiler (OpenEdge installation, PROPATH, database connection).
+        Compile source code (.p, .cls -> .r).
+        Package supporting runtime resources (.gen, .map) alongside the compiled output
+    -->
+    <target name="compile" depends="createdb">
+
+        <PCTCompile destDir="${rcode}" dlcHome="${env.DLC}" relativePaths="false">
+            <fileset dir="${openedge}" includes="**/*.p,**/*.cls" />
+            <!-- FIX: reverted to singleUser="true" - this is the confirmed, working
+                 form used by the original example. "readOnly" was never confirmed
+                 as a valid DBConnection attribute for PCTCompile. -->
+            <DBConnection dbName="sports2000" dbDir="${dbdir}" singleUser="true" />
+            <propath>
+                <pathelement path="${openedge}"/>
+            </propath>
+        </PCTCompile>
+
+        <copy todir="${rcode}">
+            <fileset dir="${openedge}">
+                <include name="**/*.gen"/>
+                <include name="**/*.map"/>
+            </fileset>
+        </copy>
+
+    </target>
+
+    <!-- Instead of compiling against a shared sports2000 database, the build creates its own disposable copy:
+            Every build starts from a known, clean database state.
+            Multiple developers or CI jobs don't interfere with each other.
+            The original sports2000 database remains untouched.
+    -->
+    <target name="createdb">
+        <echo>creating database copy of sports2000</echo>
+
+        <mkdir dir="${dbdir}"/>
+        <sports2000 dbName="sports2000" destDir="${dbdir}" dlcHome="${env.DLC}" />
+
+        
+
+    </target>
+
+    <!-- It creates the .zip file out of files -->
+    <target name="buildwebapps">
+        <echo>building web application zip files</echo>
+
+        <zip destfile="build/webapps/OAuthApp.zip" basedir="src/main/webapps/OAuthApp" />
+
+    </target>
+
+   
+
+</project>

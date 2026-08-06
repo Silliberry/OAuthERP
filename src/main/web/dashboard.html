@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OAuth ERP - Dashboard</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+<div class="container">
+
+    <!-- ================= Sidebar ================= -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <img src="images/company-logo.png" alt="OAuth ERP Logo">
+            <h2>OAuth ERP</h2>
+            <p>Enterprise Portal</p>
+        </div>
+
+        <nav>
+            <ul>
+                <li class="active"><a href="#">🏠 Dashboard</a></li>
+                <li><a href="#">👨 Employees</a></li>
+                <li class="disabled"><a href="#" onclick="return false;">👥 Customers <small>(soon)</small></a></li>
+                <li class="disabled"><a href="#" onclick="return false;">📦 Orders <small>(soon)</small></a></li>
+                <li class="disabled"><a href="#" onclick="return false;">📋 Items <small>(soon)</small></a></li>
+            </ul>
+        </nav>
+
+    </aside>
+
+    <!-- ================= Main ================= -->
+    <main class="content">
+
+        <header>
+            <div>
+                <h1>Dashboard</h1>
+                <span id="empName">Welcome</span>
+            </div>
+            <button id="btnLogout">Logout</button>
+        </header>
+
+        <section class="profile">
+            <h2>My Profile</h2>
+            <table>
+                <tr><td>Employee No</td><td id="empNum"></td></tr>
+                <tr><td>Name</td><td id="empFullName"></td></tr>
+                <tr><td>Department</td><td id="deptName"></td></tr>
+                <tr><td>Role</td><td id="empRole"></td></tr>
+            </table>
+        </section>
+
+        <section class="cards">
+            <div class="card"><h3>Employees</h3><p id="employeeCount">0</p></div>
+            <div class="card"><h3>Customers</h3><p id="customerCount">0</p></div>
+            <div class="card"><h3>Orders</h3><p id="orderCount">0</p></div>
+            <div class="card"><h3>Items</h3><p id="itemCount">0</p></div>
+        </section>
+
+    </main>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/api.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

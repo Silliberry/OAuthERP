@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OAuth ERP - Login</title>
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+
+<div class="login-container">
+    <div class="login-card">
+
+        <div class="logo">
+            <img src="images/company-logo.png" alt="OAuth ERP">
+            <h1>OAuth ERP</h1>
+            <p>Enterprise Resource Planning</p>
+        </div>
+
+        <form id="loginForm">
+
+            <div class="form-group">
+                <label>Employee ID</label>
+                <input type="text" id="employeeId" placeholder="Enter Employee ID" required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Enter Password" required>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" id="btnLogin">Login</button>
+                <button type="reset">Reset</button>
+            </div>
+
+        </form>
+
+        <footer>
+            © 2026 OAuth ERP
+            <br>
+            Designed By Ramesh Chand Rebari
+        </footer>
+
+    </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/api.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+Manifest-Version: 1.0
+Implementation-Version: 12.8.0
+Implementation-Vendor: Progress Software
+Implementation-URL: http://www.progress.com
+Build-Timestamp: 2026-08-03T00:00:00.000-0500
+Implementation-Title: PAS for OpenEdge ABL Application
+ABL-web-application-version: 0.0.0.0
